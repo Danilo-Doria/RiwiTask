@@ -5,6 +5,7 @@ import com.danilodoria.riwitask.entity.Role;
 import com.danilodoria.riwitask.repository.ClientRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -17,15 +18,22 @@ public class AdminSeeder implements CommandLineRunner {
     private final ClientRepository clientRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${application.admin.name:admin}")
+    private String adminName;
+
+    @Value("${application.admin.email:admin@gmail.com}")
+    private String adminEmail;
+
+    @Value("${application.admin.password:admin12345678}")
+    private String adminPassword;
+
     @Override
     public void run(String... args) {
-        final String adminEmail = "admin@gmail.com";
-
         if (!clientRepository.existsByEmail(adminEmail)) {
             Client admin = Client.builder()
-                    .name("admin")
+                    .name(adminName)
                     .email(adminEmail)
-                    .password(passwordEncoder.encode("admin12345678"))
+                    .password(passwordEncoder.encode(adminPassword))
                     .role(Role.ADMIN)
                     .active(true)
                     .build();

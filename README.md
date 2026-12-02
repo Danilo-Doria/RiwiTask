@@ -162,7 +162,7 @@ docker compose up -d --build
 docker compose logs -f app
 ```
 * **API Backend:** `http://localhost:8080`
-* **Base de datos PostgreSQL:** `localhost:5435` (Usuario: `riwi_user`, Password: `riwi_pass`, BD: `riwitask_db`)
+* **Base de datos PostgreSQL:** `localhost:5432` (Usuario: `riwi_user`, Password: `riwi_pass`, BD: `riwitask_db`)
 
 #### Opción B: Ejecución Local con Gradle
 ```bash
