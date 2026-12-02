@@ -21,7 +21,7 @@ RiwiTask/
 │   │   │   │   ├── clients/               # client-list y client-form (gestión ADMIN / perfil)
 │   │   │   │   ├── not-found/             # Página 404 dedicada
 │   │   │   │   └── tasks/                 # task-list y task-form (CRUD y filtros)
-│   │   │   ├── models/                    # Modelos TypeScript y Enums (auth, client, task, error)
+│   │   │   ├── models/                    # Modelos TypeScript, Enums y etiquetas (auth, client, task, error, enums, labels)
 │   │   │   ├── services/                  # ClientService, TaskService
 │   │   │   ├── shared/                    # Componentes reutilizables
 │   │   │   │   ├── confirm-modal/         # Modal de confirmación accesible
@@ -42,7 +42,7 @@ RiwiTask/
 │   ├── src/
 │   │   └── main/
 │   │       ├── java/com/danilodoria/riwitask/
-│   │       │   ├── config/                # SecurityConfig, JwtAuthenticationFilter, CorsConfig
+│   │       │   ├── config/                # SecurityConfig (incluye CORS), JwtAuthenticationFilter, AdminSeeder
 │   │       │   ├── controller/            # AuthController, ClientController, TaskController
 │   │       │   ├── dto/                   # DTOs inmutables con Records (Request & Response)
 │   │       │   ├── entity/                # Entidades JPA (Client, Task, Role, Status, Priority)
@@ -83,7 +83,7 @@ RiwiTask/
 * **JJWT (Java JSON Web Token) 0.12.6** - Emisión, firma y verificación de tokens JWT.
 * **Spring Data JPA & Hibernate** - Persistencia relacional, consultas derivadas y transaccionalidad.
 * **PostgreSQL 16** - Base de datos relacional robusta.
-* **MapStruct** - Mapeo de alto rendimiento y desacoplado entre Entidades y DTOs.
+* **MapStruct 1.6.3 & Lombok** - Mapeo desacoplado entre Entidades y DTOs y reducción de código boilerplate.
 * **Jakarta Bean Validation** - Validación declarativa de modelos de entrada (`@NotBlank`, `@Email`, etc.).
 * **Docker & Docker Compose** - Contenedorización reproducible con healthchecks.
 
@@ -280,7 +280,7 @@ Valida la creación de la aplicación, el servicio reactivo de notificaciones `T
 cd server
 ./gradlew test
 ```
-Valida el contexto de Spring Boot, controladores, servicios y repositorios.
+Valida la carga del contexto de Spring Boot (`RiwiApplicationTests`, requiere conexión a PostgreSQL configurada).
 
 ---
 
