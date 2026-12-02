@@ -52,12 +52,13 @@ RiwiTask/
 │   │       │   ├── security/              # JwtService, CustomUserDetailsService, SecurityUtils
 │   │       │   └── service/               # AuthService, ClientService, TaskService
 │   │       └── resources/
-│   │           └── application.yaml       # Configuración de base de datos, JWT y JPA
+│   │           └── application.yaml       # Configuración de BD, JWT, JPA, CORS y Admin inicial
 │   ├── Dockerfile                         # Imagen Docker multi-stage (JDK 21 -> JRE 21 Alpine)
 │   ├── docker-compose.yml                 # Orquestación de backend y PostgreSQL 16
 │   ├── build.gradle                       # Dependencias y plugins de Gradle
 │   └── gradlew                            # Script ejecutable de Gradle
-├── .gitignore                             # Reglas de exclusión para client y server
+├── .env.example                           # Plantilla de variables de entorno (.env ignorado por Git)
+├── .gitignore                             # Reglas de exclusión para client, server y .env
 ├── LICENSE                                # Licencia MIT
 └── README.md                              # Documentación general del proyecto
 ```
@@ -132,7 +133,7 @@ RiwiTask/
 | Eliminar cliente | `DELETE /clients/{id}` | En `/clients` | ✅ | ❌ (Bloqueado) |
 | Ver y editar mi perfil | `GET/PUT /clients/{mi_id}` | `/profile` | ✅ | ✅ |
 
-> **Nota:** Al iniciar el servidor por primera vez, se genera automáticamente el usuario administrador:
+> **Nota:** Al iniciar el servidor por primera vez, `AdminSeeder` genera automáticamente el usuario administrador usando las variables `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` (valores por defecto en desarrollo):
 > - **Correo:** `admin@gmail.com`
 > - **Contraseña:** `admin12345678`
 > - **Rol:** `ADMIN`
@@ -148,6 +149,24 @@ RiwiTask/
 
 ---
 
+### 0. Configurar Variables de Entorno
+
+En la raíz del proyecto encontrarás la plantilla `.env.example`. Cópiala como `.env` antes de levantar los servicios:
+
+```bash
+cp .env.example .env
+```
+
+Variables principales configurables en `.env`:
+* **Servidor:** `PORT` (`8080` por defecto).
+* **PostgreSQL / Datasource:** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (`5432` por defecto) y `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`.
+* **JPA / Hibernate:** `SPRING_JPA_HIBERNATE_DDL_AUTO`, `SPRING_JPA_SHOW_SQL`, `SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL`.
+* **Seguridad JWT:** `APPLICATION_SECURITY_JWT_SECRET_KEY` (clave Base64 de al menos 256 bits) y `APPLICATION_SECURITY_JWT_EXPIRATION`.
+* **CORS y Admin inicial:** `CORS_ALLOWED_ORIGINS` (`http://localhost:4200` por defecto; admite múltiples orígenes separados por coma) y `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+* **Frontend Angular:** `API_URL` (referencia para `client/src/environments/environment.ts` en despliegues, ya que Angular compila estos valores en tiempo de build).
+
+---
+
 ### 1. Iniciar el Backend (`server/`)
 
 #### Opción A: Con Docker (Recomendado)
@@ -155,8 +174,8 @@ RiwiTask/
 # 1. Ingresar a la carpeta del servidor
 cd server
 
-# 2. Construir y levantar contenedores (API + PostgreSQL 16)
-docker compose up -d --build
+# 2. Construir y levantar contenedores cargando el .env de la raíz
+docker compose --env-file ../.env up -d --build
 
 # 3. Ver logs en tiempo real
 docker compose logs -f app
@@ -168,7 +187,7 @@ docker compose logs -f app
 ```bash
 # 1. Levantar únicamente la base de datos PostgreSQL
 cd server
-docker compose up -d postgres-db
+docker compose --env-file ../.env up -d postgres-db
 
 # 2. Ejecutar la aplicación Spring Boot con Gradle
 ./gradlew bootRun
