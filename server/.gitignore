@@ -1,0 +1,54 @@
+HELP.md
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!src/main/**/build/
+!src/test/**/build/
+
+### Compiled / IDE output ###
+bin/
+!src/main/**/bin/
+!src/test/**/bin/
+out/
+!src/main/**/out/
+!src/test/**/out/
+*.jar
+*.war
+*.ear
+!gradle/wrapper/gradle-wrapper.jar
+
+### STS / Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+nbproject/private/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### Logs & Env ###
+logs/
+*.log
+.env
+.env.*
+!.env.example
+
+### OS ###
+.DS_Store
+Thumbs.db

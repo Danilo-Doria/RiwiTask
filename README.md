@@ -35,6 +35,10 @@ RiwiTask/
 │   │   │   └── app.ts / app.html          # Componente raíz con router-outlet y app-toast
 │   │   ├── environments/                  # Variables de entorno (development / production)
 │   │   └── styles.css                     # Tailwind CSS v4 import
+│   ├── Dockerfile                         # Imagen Docker multi-stage (Node 24 -> Nginx Alpine)
+│   ├── nginx.conf                         # Configuración Nginx para SPA y caché de assets
+│   ├── .dockerignore                      # Exclusiones para el build de Docker
+│   ├── .gitignore                         # Reglas de exclusión de Angular/Node
 │   ├── package.json                       # Dependencias y scripts de Angular
 │   └── tsconfig.json                      # Configuración de TypeScript
 ├── server/                                # Backend (Spring Boot 4.1.1 + Java 21)
@@ -54,9 +58,11 @@ RiwiTask/
 │   │       └── resources/
 │   │           └── application.yaml       # Configuración de BD, JWT, JPA, CORS y Admin inicial
 │   ├── Dockerfile                         # Imagen Docker multi-stage (JDK 21 -> JRE 21 Alpine)
-│   ├── docker-compose.yml                 # Orquestación de backend y PostgreSQL 16
+│   ├── .dockerignore                      # Exclusiones para el build de Docker
+│   ├── .gitignore                         # Reglas de exclusión de Gradle/Java/IDE
 │   ├── build.gradle                       # Dependencias y plugins de Gradle
 │   └── gradlew                            # Script ejecutable de Gradle
+├── docker-compose.yml                     # Orquestación fullstack (client, server y PostgreSQL 16)
 ├── .env.example                           # Plantilla de variables de entorno (.env ignorado por Git)
 ├── .gitignore                             # Reglas de exclusión para client, server y .env
 ├── LICENSE                                # Licencia MIT
@@ -143,9 +149,9 @@ RiwiTask/
 ## 🚀 Guía de Puesta en Marcha
 
 ### Prerrequisitos
-* **Node.js** 20.x o superior y **npm** 10+.
+* **Node.js** 22.22+ / 24.x o superior y **npm** 10+ (si se ejecuta el frontend localmente sin Docker).
 * **Java JDK 21** (si se ejecuta el backend localmente sin Docker).
-* **Docker & Docker Compose** (opción recomendada para backend y base de datos).
+* **Docker & Docker Compose** (opción recomendada para levantar todo el stack).
 
 ---
 
@@ -159,43 +165,46 @@ cp .env.example .env
 
 Variables principales configurables en `.env`:
 * **Servidor:** `PORT` (`8080` por defecto).
-* **PostgreSQL / Datasource:** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (`5432` por defecto) y `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`.
+* **PostgreSQL / Datasource:** `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` (`5432` por defecto), `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` y `DOCKER_SPRING_DATASOURCE_URL` (opcional para apuntar a AWS RDS desde Docker).
 * **JPA / Hibernate:** `SPRING_JPA_HIBERNATE_DDL_AUTO`, `SPRING_JPA_SHOW_SQL`, `SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL`.
 * **Seguridad JWT:** `APPLICATION_SECURITY_JWT_SECRET_KEY` (clave Base64 de al menos 256 bits) y `APPLICATION_SECURITY_JWT_EXPIRATION`.
 * **CORS y Admin inicial:** `CORS_ALLOWED_ORIGINS` (`http://localhost:4200` por defecto; admite múltiples orígenes separados por coma) y `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
-* **Frontend Angular:** `API_URL` (referencia para `client/src/environments/environment.ts` en despliegues, ya que Angular compila estos valores en tiempo de build).
+* **Frontend Angular:** `API_URL` (`http://localhost:8080` por defecto, inyectada en build-time en `client/Dockerfile`) y `FRONTEND_PORT` (`4200` por defecto; `80` en despliegues EC2).
 
 ---
 
-### 1. Iniciar el Backend (`server/`)
+### 1. Stack Completo con Docker Compose (Recomendado)
 
-#### Opción A: Con Docker (Recomendado)
+Desde la **raíz del proyecto** (`RiwiTask/`), construye y levanta las imágenes de Angular (`client`), Spring Boot (`server`) y PostgreSQL (`postgres-db`):
+
 ```bash
-# 1. Ingresar a la carpeta del servidor
-cd server
+# Construir imágenes y levantar todos los servicios en segundo plano
+docker compose up -d --build
 
-# 2. Construir y levantar contenedores cargando el .env de la raíz
-docker compose --env-file ../.env up -d --build
-
-# 3. Ver logs en tiempo real
-docker compose logs -f app
+# Ver logs en tiempo real (todo o un servicio específico)
+docker compose logs -f
+docker compose logs -f server
+docker compose logs -f client
 ```
+* **Frontend Angular (Nginx):** `http://localhost:4200` (configurable con `FRONTEND_PORT`)
 * **API Backend:** `http://localhost:8080`
-* **Base de datos PostgreSQL:** `localhost:5432` (Usuario: `riwi_user`, Password: `riwi_pass`, BD: `riwitask_db`)
+* **Base de datos PostgreSQL:** `localhost:5432`
 
-#### Opción B: Ejecución Local con Gradle
+---
+
+### 2. Ejecución Local sin Docker (Desarrollo)
+
+#### Backend (`server/`)
 ```bash
-# 1. Levantar únicamente la base de datos PostgreSQL
-cd server
-docker compose --env-file ../.env up -d postgres-db
+# 1. Desde la raíz, levantar únicamente la base de datos PostgreSQL
+docker compose up -d postgres-db
 
-# 2. Ejecutar la aplicación Spring Boot con Gradle
+# 2. Ingresar a server/ y ejecutar la aplicación Spring Boot con Gradle
+cd server
 ./gradlew bootRun
 ```
 
----
-
-### 2. Iniciar el Frontend (`client/`)
+#### Frontend (`client/`)
 
 ```bash
 # 1. Abrir otra terminal e ingresar a la carpeta client

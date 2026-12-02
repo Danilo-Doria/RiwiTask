@@ -1,8 +1,12 @@
 .gradle
 build
+bin
+out
 !gradle/wrapper/gradle-wrapper.jar
 .git
 .gitignore
+.env
+.env.*
 .idea
 *.iml
 .vscode
